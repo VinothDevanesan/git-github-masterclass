@@ -1,44 +1,17 @@
 pipeline {
     agent any
 
-    parameters {
-
-        string(
-            name: 'VERSION',
-            defaultValue: '1.0',
-            description: 'Application Version'
-        )
-
-        choice(
-            name: 'ENVIRONMENT',
-            choices: ['dev', 'qa', 'prod'],
-            description: 'Choose deployment environment'
-        )
-
-        booleanParam(
-            name: 'RUN_TESTS',
-            defaultValue: true,
-            description: 'Run Unit Tests'
-        )
-    }
-
     stages {
 
-        stage('Build') {
+        stage('Check Docker') {
             steps {
-                echo "Building Version ${params.VERSION}"
+                bat 'docker version'
             }
         }
 
-        stage('Deploy') {
+        stage('Build Docker Image') {
             steps {
-                echo "Deploying to ${params.ENVIRONMENT}"
-            }
-        }
-
-        stage('Testing') {
-            steps {
-                echo "Run Tests = ${params.RUN_TESTS}"
+                bat 'docker build -t bank-app .'
             }
         }
     }
